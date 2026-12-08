@@ -1,0 +1,13 @@
+services:
+
+  auth-service:
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+
+    container_name: auth-service
+
+    ports:
+      - "8081:8081"
+
+    restart: unless-stopped
