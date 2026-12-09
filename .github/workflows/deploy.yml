@@ -37,3 +37,5 @@ jobs:
           docker build \
             -t group-admission-microservices-auth-service:latest \
             ./auth-service
+
+            
