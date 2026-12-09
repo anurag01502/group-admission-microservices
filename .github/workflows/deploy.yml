@@ -10,18 +10,19 @@ on:
       - main
 
 env:
-  AWS_REGION: ap-south-2
-  ECR_REPOSITORY: group-admission-microservices-auth-service
+  DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
 
 jobs:
   build:
-    name: Build and Test
+    name: Build, Push and Deploy
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v4
 
+      # 2. Set up Java 21
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
@@ -29,13 +30,14 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Build Spring Boot application
+      # 3. Build Auth Service
+      - name: Build Auth Service
         run: mvn -B -f auth-service/pom.xml clean verify
 
-      - name: Build Docker image
+      # 4. Build Auth Docker Image
+      - name: Build Auth Docker Image
         run: |
           docker build \
-            -t group-admission-microservices-auth-service:latest \
+            -t $DOCKER_USERNAME/group-admission-microservices-auth-service:latest \
             ./auth-service
-
             
