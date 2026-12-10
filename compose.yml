@@ -1,7 +1,6 @@
 services:
   auth-service:
     image: anuragkuyya1502/group-admission-microservices-auth-service:latest
-
     container_name: auth-service
 
     ports:
