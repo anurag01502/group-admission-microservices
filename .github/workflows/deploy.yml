@@ -40,4 +40,3 @@ jobs:
           docker build \
             -t $DOCKER_USERNAME/group-admission-microservices-auth-service:latest \
             ./auth-service
-            
