@@ -1,9 +1,6 @@
 services:
-
   auth-service:
-    build:
-      context: ./auth-service
-      dockerfile: Dockerfile
+    image: anuragkuyya1502/group-admission-microservices-auth-service:latest
 
     container_name: auth-service
 
