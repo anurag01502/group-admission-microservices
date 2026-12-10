@@ -20,7 +20,7 @@ jobs:
     steps:
 
       # 1. Checkout source code
-      - name: Checkout source code
+      - name: Checkout Source
         uses: actions/checkout@v4
 
       # 2. Set up Java 21
@@ -31,12 +31,12 @@ jobs:
           java-version: '21'
           cache: maven
 
-      # 3. Build and test Auth Service
-      - name: Build Auth Service
+      # 3. Build and test JAR
+      - name: Build Jar
         run: mvn -B -f auth-service/pom.xml clean verify
 
       # 4. Build Docker image
-      - name: Build Auth Docker Image
+      - name: Build Docker Image
         run: |
           docker build \
             -t $DOCKER_USERNAME/$IMAGE_NAME:latest \
@@ -51,7 +51,7 @@ jobs:
           password: ${{ secrets.DOCKER_PASSWORD }}
 
       # 6. Push Docker image
-      - name: Push Auth Docker Image
+      - name: Push Docker Image
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           docker push $DOCKER_USERNAME/$IMAGE_NAME:latest
@@ -68,6 +68,16 @@ jobs:
             mkdir -p ~/group-admission
             cd ~/group-admission
 
+            cat > docker-compose.yml <<'EOF'
+            services:
+              auth-service:
+                image: anuragkuyya1502/group-admission-microservices-auth-service:latest
+                container_name: auth-service
+                ports:
+                  - "8081:8081"
+                restart: unless-stopped
+            EOF
+
             docker pull anuragkuyya1502/group-admission-microservices-auth-service:latest
 
             docker compose up -d
@@ -83,5 +93,11 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
           script: |
+            echo "Running containers:"
             docker ps
+
+            echo "Auth service logs:"
             docker logs auth-service --tail 30
+
+            echo "Application health check:"
+            curl -f http://localhost:8081/auth/hello
