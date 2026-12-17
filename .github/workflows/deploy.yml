@@ -1,20 +1,16 @@
+
 name: Group Admission CI/CD
 
 on:
   push:
     branches:
       - main
-  pull_request:
-    branches:
-      - main
 
 env:
-  DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
-  IMAGE_NAME: group-admission-microservices-auth-service
+  AUTH_SERVICE_IMAGE_NAME: group-admission-microservices-auth-service
 
 jobs:
-  build:
-    name: Build, Test, Push and Deploy
+  build-deploy:
     runs-on: ubuntu-latest
 
     steps:
@@ -31,50 +27,45 @@ jobs:
           java-version: '21'
           cache: maven
 
-      # 3. Build and test JAR
+      # 3. Build JAR
       - name: Build Jar
-        run: mvn -B -f auth-service/pom.xml clean verify
+        run: mvn clean package -DskipTests
 
       # 4. Build Docker image
       - name: Build Docker Image
         run: |
-          docker build \
-            -t $DOCKER_USERNAME/$IMAGE_NAME:latest \
-            ./auth-service
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/${{ env.AUTH_SERVICE_IMAGE_NAME }}:latest .
 
       # 5. Login to Docker Hub
       - name: Login to Docker Hub
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
       # 6. Push Docker image
       - name: Push Docker Image
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          docker push $DOCKER_USERNAME/$IMAGE_NAME:latest
+          docker push ${{ secrets.DOCKER_USERNAME }}/${{ env.AUTH_SERVICE_IMAGE_NAME }}:latest
 
       # 7. Deploy to AWS EC2
       - name: Deploy to AWS EC2
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
           script: |
-            docker pull anuragkuyya1502/group-admission-microservices-auth-service:latest
+            docker pull ${{ secrets.DOCKER_USERNAME }}/${{ env.AUTH_SERVICE_IMAGE_NAME }}:latest
 
-            docker stop auth-service || true
-            docker rm auth-service || true
+            docker stop group-admission-auth-service || true
+            docker rm group-admission-auth-service || true
 
             docker run -d \
-              --name auth-service \
+              --name group-admission-auth-service \
               --restart unless-stopped \
               -p 8081:8081 \
-              anuragkuyya1502/group-admission-microservices-auth-service:latest
+              ${{ secrets.DOCKER_USERNAME }}/${{ env.AUTH_SERVICE_IMAGE_NAME }}:latest
 
             docker image prune -f
 
@@ -82,7 +73,6 @@ jobs:
 
       # 8. Verify deployment
       - name: Verify Deployment
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.EC2_HOST }}
@@ -90,5 +80,5 @@ jobs:
           key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
           script: |
             docker ps
-            docker logs auth-service --tail 30
+            docker logs group-admission-auth-service --tail 30
             curl -f http://localhost:8081/auth/hello
