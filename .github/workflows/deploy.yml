@@ -15,11 +15,9 @@ jobs:
 
     steps:
 
-      # 1. Checkout source code
       - name: Checkout Source
         uses: actions/checkout@v4
 
-      # 2. Set up Java 21
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
@@ -27,7 +25,6 @@ jobs:
           java-version: '21'
           cache: maven
 
-      # 3. Check project structure
       - name: Check Project Structure
         run: |
           pwd
@@ -35,30 +32,25 @@ jobs:
           find . -name pom.xml
           find . -name Dockerfile
 
-      # 4. Build JAR
       - name: Build Jar
         working-directory: ./auth-service
         run: mvn clean package -DskipTests
 
-      # 5. Build Docker image
       - name: Build Docker Image
         working-directory: ./auth-service
         run: |
           docker build -t ${{ secrets.DOCKER_USERNAME }}/${{ env.AUTH_SERVICE_IMAGE_NAME }}:latest .
 
-      # 6. Login to Docker Hub
       - name: Login to Docker Hub
         uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
-      # 7. Push Docker image
       - name: Push Docker Image
         run: |
           docker push ${{ secrets.DOCKER_USERNAME }}/${{ env.AUTH_SERVICE_IMAGE_NAME }}:latest
 
-      # 8. Deploy to AWS EC2
       - name: Deploy to AWS EC2
         uses: appleboy/ssh-action@v1.2.0
         with:
@@ -66,6 +58,8 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
           script: |
+            set -e
+
             docker pull ${{ secrets.DOCKER_USERNAME }}/${{ env.AUTH_SERVICE_IMAGE_NAME }}:latest
 
             docker stop group-admission-auth-service || true
@@ -77,6 +71,15 @@ jobs:
               -p 8081:8081 \
               ${{ secrets.DOCKER_USERNAME }}/${{ env.AUTH_SERVICE_IMAGE_NAME }}:latest
 
-            docker image prune -f
+            sleep 15
 
-            echo "Deployment completed"
+            echo "Checking API..."
+
+            curl -f http://localhost:8081/auth/hello
+
+            echo "Deployment successful!"
+
+            docker ps
+            docker logs group-admission-auth-service --tail 30
+
+            docker image prune -f
