@@ -7,9 +7,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
-
-    @GetMapping("/hello")
-    public String hello() {
+	
+    @GetMapping("/message")
+    public String getMessage() {
         return "Hello! My Spring Boot application is successfully deployed on Ubuntu Server using Docker!";
     }
 }
