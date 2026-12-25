@@ -1,0 +1,24 @@
+services:
+  auth-service:
+    build: ./auth-service
+    image: anuragkuyya1502/group-admission-microservices-auth-service:latest
+    container_name: auth-service
+    ports:
+      - "8081:8081"
+    restart: unless-stopped
+
+  admission-service:
+    build: ./admission-service
+    image: anuragkuyya1502/group-admission-microservices-admission-service:latest
+    container_name: admission-service
+    ports:
+      - "8082:8082"
+    restart: unless-stopped
+
+  notification-service:
+    build: ./notification-service
+    image: anuragkuyya1502/group-admission-microservices-notification-service:latest
+    container_name: notification-service
+    ports:
+      - "8083:8083"
+    restart: unless-stopped
