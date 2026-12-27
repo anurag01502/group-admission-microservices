@@ -60,5 +60,12 @@ public class AuthController {
     }
     
     
+    @PostMapping("/request-otp")
+    
+    public ResponseEntity< String> requestOtp() {
+        return ResponseEntity.ok( "request otp!");
+     
+    }
+    
     
 }

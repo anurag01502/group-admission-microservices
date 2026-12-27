@@ -1,6 +1,9 @@
 package com.auth.service;
 
 
+import java.security.SecureRandom;
+import java.util.Random;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import com.auth.dto.CreateAccountRequestDto;
@@ -49,6 +52,12 @@ public class AuthService {
 		
 		
 		userRepository.save(user);
+		String otp= generateOtp();
+		
+		
+		
+		
+		
 		return user;
 		
 	}
@@ -90,5 +99,14 @@ public class AuthService {
 		return loginResponse;
 	}
 	
+	
+	String generateOtp() {
+
+	    SecureRandom random = new SecureRandom();
+
+	    int otp = random.nextInt(1000000);
+
+	    return String.format("%06d", otp);
+	}
 	
 }
