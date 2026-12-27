@@ -55,8 +55,7 @@ public class AuthController {
     
     //yet to implement
     @PostMapping("/verify-registration-otp")
-    
-    public ResponseEntity< String> verifyOtp() {
+    public ResponseEntity< String> verifyOtp(@RequestParam String email) {
         return ResponseEntity.ok( "verify otp!");
      
     }

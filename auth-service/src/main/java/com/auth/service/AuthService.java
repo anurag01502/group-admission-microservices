@@ -3,13 +3,12 @@ package com.auth.service;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-
 import com.auth.dto.CreateAccountRequestDto;
 import com.auth.dto.LoginRequestDto;
 import com.auth.dto.LoginResponse;
+import com.auth.dto.VerifyOtpRequest;
 import com.auth.exception.CustomRuntimeException;
 import com.auth.model.EmailVerifications;
 import com.auth.model.User;
@@ -139,5 +138,45 @@ public class AuthService {
                 LocalDateTime.now().plusMinutes(5));
 
         emailVerificationRepository.save(verification);
+    }
+    
+    
+    public void verifyOtp(VerifyOtpRequest verifyOtpRequest)
+    {
+    	
+    	 EmailVerifications  emailVerification= emailVerificationRepository.findByEmail(verifyOtpRequest
+    			 .getEmail())
+    			.orElseThrow(()-> new CustomRuntimeException("email doesnot exist!", HttpStatus.NOT_FOUND));
+    	 
+    	 
+    	 if (emailVerification.getExpiresAt().isBefore(LocalDateTime.now())) {
+    		    throw new CustomRuntimeException(
+    		        "OTP has expired request again!",
+    		        HttpStatus.BAD_REQUEST
+    		    );
+    		}
+    	 
+    	 else if(!emailVerification.getOtpHash().equals(verifyOtpRequest.getOtp()))
+    	 {
+ 		    throw new CustomRuntimeException(
+    		        "OTP is incorrect!",
+    		        HttpStatus.BAD_REQUEST
+    		    );
+    		 
+    	 }
+    	 else if(emailVerification.getOtpHash().equals(verifyOtpRequest.getOtp()))
+    			{
+    		
+    			User user= userRepository.findByEmail(emailVerification.getEmail()) .orElseThrow(() -> new CustomRuntimeException(
+                                 "User email does not exist!", HttpStatus.NOT_FOUND));    			
+    			user.setIsVerified(true);
+    			
+    			userRepository.save(user);
+    			
+    			emailVerificationRepository.delete(emailVerification);
+    			
+
+    			}
+    	
     }
 }
