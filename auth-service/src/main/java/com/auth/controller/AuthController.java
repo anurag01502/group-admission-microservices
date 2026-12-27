@@ -41,7 +41,8 @@ public class AuthController {
     	
     	
     	  authService.createAccountRequestDto(createAccountRequestDto);
-        return ResponseEntity.status(HttpStatus.CREATED).body( "Account Registered Successfully!");
+        return ResponseEntity.status(HttpStatus.CREATED).body( "Please Verify the OTP to"
+        		+ " Confirm Registration!");
      
     }
     
