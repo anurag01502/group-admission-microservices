@@ -3,8 +3,11 @@ package com.auth.dto;
 import java.time.LocalDateTime;
 
 
-public class RegisterAccount {
+public class CreateAccountRequestDto {
 
+	
+	
+	
 	
     private String email;
     private String password;
