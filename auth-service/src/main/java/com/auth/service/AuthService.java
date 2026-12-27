@@ -9,6 +9,8 @@ import com.auth.model.User;
 import com.auth.repo.UserRepository;
 import com.auth.rowmapper.CreateUserRowMapper;
 
+import jakarta.transaction.Transactional;
+
 @Service
 public class AuthService {
 
@@ -22,7 +24,7 @@ public class AuthService {
 	}
 	
 	
-	
+	@Transactional
 	public User createAccountRequestDto(CreateAccountRequestDto createAccount)
 	{
 		
