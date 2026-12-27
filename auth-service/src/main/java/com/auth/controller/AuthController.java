@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.auth.dto.CreateAccountRequestDto;
+import com.auth.dto.LoginRequestDto;
+import com.auth.dto.LoginResponse;
 import com.auth.service.AuthService;
 
 @RestController
@@ -32,8 +34,11 @@ public class AuthController {
     
     
     @PostMapping("/login")
-    public ResponseEntity< String> login() {
-        return ResponseEntity.ok( "login!");
+    public ResponseEntity< LoginResponse> login(@RequestBody LoginRequestDto loginRequest) {
+       
+    	
+    	return ResponseEntity.status(HttpStatus.ACCEPTED).body(authService.login(loginRequest));
+    	
     }
     
     @PostMapping("/register")
