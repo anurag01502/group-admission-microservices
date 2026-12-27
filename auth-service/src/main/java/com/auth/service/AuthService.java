@@ -1,12 +1,12 @@
-package com.auth.service;
 
+package com.auth.service;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
-import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+
 import com.auth.dto.CreateAccountRequestDto;
 import com.auth.dto.LoginRequestDto;
 import com.auth.dto.LoginResponse;
@@ -22,133 +22,122 @@ import jakarta.transaction.Transactional;
 @Service
 public class AuthService {
 
-	
-	private final UserRepository userRepository;
-	
-	private final EmailVerificationRepository emailVerificationRepository;
-	
-	public AuthService(UserRepository userRepository
-			,EmailVerificationRepository emailVerificationRepository)
-	{
-		this.userRepository=userRepository;
-		this.emailVerificationRepository=emailVerificationRepository;
-	}
-	
-	
-	@Transactional
-	public User createAccountRequestDto(CreateAccountRequestDto createAccount)
-	{
-		
-		Boolean existsByEmail= userRepository.existsByEmail(createAccount.getEmail());
-		Boolean existsByUserName  =userRepository.existsByUserName(createAccount.getUserName());
-		
-		if(existsByEmail)
-		{
-			throw new CustomRuntimeException("User with this email already exists!", HttpStatus.CONFLICT);
-			
-		}
-		
-		if(existsByUserName)
-		{
-			throw new CustomRuntimeException("User with this username already exists!", HttpStatus.CONFLICT);
+    private final UserRepository userRepository;
+    private final EmailVerificationRepository emailVerificationRepository;
 
-		}
-		
-		User user =  CreateUserRowMapper.toUserModel(createAccount);
-		
-		
-		userRepository.save(user);
-		String otp= generateOtp();
-		
-		EmailVerifications emailVerification =new EmailVerifications();
-		
-		emailVerification.setEmail(user.getEmail());
-		
-		//later I'll add encryption
-		emailVerification.setOtpHash(otp);
-		
-		emailVerificationRepository.save(emailVerification);
-		
-		
-		
-		return user;
-		
-	}
-	
-	
-	@Transactional	
-	public LoginResponse login(LoginRequestDto loginRequest)
-	{
-		
-		
-		User user= userRepository.findByEmailOrUserName(loginRequest.getIdentifier(),
-				
-				loginRequest.getIdentifier())
-				
-				
-				.orElseThrow(
-						() -> new CustomRuntimeException("user does not exist!", HttpStatus.NOT_FOUND));
-		
-		
-		if(user.getIsVerified()==false)
-		{
-		throw new CustomRuntimeException("Account is not verified please verify you account via otp!", HttpStatus.UNAUTHORIZED);
-		}
-		
-		
-		//I'll add bcrypt password encrypter after wards
-		if(!user.getPasswordHash().equals(loginRequest.getPassword()))
-		{
-			throw new CustomRuntimeException("Invalid Password", HttpStatus.UNAUTHORIZED);
+    private final SecureRandom random = new SecureRandom();
 
-		}
-		
-		LoginResponse loginResponse = new LoginResponse();
-		
-		loginResponse.setMessage("login Successful!");
-		
-		//yet to implement security logic
-		loginResponse.setToken("dummy");
-		return loginResponse;
-	}
-	
-	
-	String generateOtp() {
+    public AuthService(UserRepository userRepository,
+                       EmailVerificationRepository emailVerificationRepository) {
 
-	    SecureRandom random = new SecureRandom();
+        this.userRepository = userRepository;
+        this.emailVerificationRepository = emailVerificationRepository;
+    }
 
-	    int otp = random.nextInt(1000000);
+    @Transactional
+    public User createAccountRequestDto(CreateAccountRequestDto createAccount) {
 
-	    return String.format("%06d", otp);
-	}
-	
-	
-	
-	@Transactional
-	public void requestOtp(String email) {
+        Boolean existsByEmail =
+                userRepository.existsByEmail(createAccount.getEmail());
 
-	    boolean exists = userRepository.existsByEmail(email);
+        Boolean existsByUserName =
+                userRepository.existsByUserName(createAccount.getUserName());
 
-	    if (!exists) {
-	        throw new CustomRuntimeException(
-	            "Email does not exist!",
-	            HttpStatus.NOT_FOUND
-	        );
-	    }
+        if (existsByEmail) {
+            throw new CustomRuntimeException(
+                    "User with this email already exists!",
+                    HttpStatus.CONFLICT);
+        }
 
-	    EmailVerifications verification =
-	        emailVerificationRepository.findByEmail(email)
-	            .orElseThrow(() -> new CustomRuntimeException(
-	                "Verification record does not exist!",
-	                HttpStatus.NOT_FOUND
-	            ));
+        if (existsByUserName) {
+            throw new CustomRuntimeException(
+                    "User with this username already exists!",
+                    HttpStatus.CONFLICT);
+        }
 
-	    verification.setOtpHash(generateOtp());
+        User user = CreateUserRowMapper.toUserModel(createAccount);
 
-	    LocalDateTime now = LocalDateTime.now();
+        userRepository.save(user);
 
-	    verification.setExpiresAt(now.plusMinutes(5));
+        String otp = generateOtp();
 
-	    emailVerificationRepository.save(verification);
-	}
+        EmailVerifications emailVerification = new EmailVerifications();
+
+        emailVerification.setEmail(user.getEmail());
+        // Later I'll add OTP hashing
+        emailVerification.setOtpHash(otp);
+        emailVerification.setExpiresAt(LocalDateTime.now().plusMinutes(5));
+
+        emailVerificationRepository.save(emailVerification);
+
+        return user;
+    }
+
+    @Transactional
+    public LoginResponse login(LoginRequestDto loginRequest) {
+
+        User user = userRepository.findByEmailOrUserName(
+                loginRequest.getIdentifier(),
+                loginRequest.getIdentifier())
+                .orElseThrow(() -> new CustomRuntimeException(
+                        "User does not exist!",
+                        HttpStatus.NOT_FOUND));
+
+        if (Boolean.FALSE.equals(user.getIsVerified())) {
+            throw new CustomRuntimeException(
+                    "Account is not verified. Please verify your account via OTP!",
+                    HttpStatus.UNAUTHORIZED);
+        }
+
+        // I'll add BCrypt password verification afterwards
+        if (!user.getPasswordHash().equals(loginRequest.getPassword())) {
+            throw new CustomRuntimeException(
+                    "Invalid Password",
+                    HttpStatus.UNAUTHORIZED);
+        }
+
+        LoginResponse loginResponse = new LoginResponse();
+
+        loginResponse.setMessage("Login successful!");
+
+        // Yet to implement security logic
+        loginResponse.setToken("dummy");
+
+        return loginResponse;
+    }
+
+    private String generateOtp() {
+
+        int otp = random.nextInt(1_000_000);
+
+        return String.format("%06d", otp);
+    }
+
+    @Transactional
+    public void requestOtp(String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new CustomRuntimeException(
+                        "Email does not exist!",
+                        HttpStatus.NOT_FOUND));
+
+        if (Boolean.TRUE.equals(user.getIsVerified())) {
+            throw new CustomRuntimeException(
+                    "Account is already verified!",
+                    HttpStatus.CONFLICT);
+        }
+
+        EmailVerifications verification =
+                emailVerificationRepository.findByEmail(email)
+                        .orElseThrow(() -> new CustomRuntimeException(
+                                "Verification record does not exist!",
+                                HttpStatus.NOT_FOUND));
+
+        verification.setOtpHash(generateOtp());
+
+        verification.setExpiresAt(
+                LocalDateTime.now().plusMinutes(5));
+
+        emailVerificationRepository.save(verification);
+    }
 }
