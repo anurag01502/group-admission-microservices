@@ -10,7 +10,9 @@ import com.auth.dto.CreateAccountRequestDto;
 import com.auth.dto.LoginRequestDto;
 import com.auth.dto.LoginResponse;
 import com.auth.exception.CustomRuntimeException;
+import com.auth.model.EmailVerifications;
 import com.auth.model.User;
+import com.auth.repo.EmailVerificationRepository;
 import com.auth.repo.UserRepository;
 import com.auth.rowmapper.CreateUserRowMapper;
 
@@ -22,10 +24,13 @@ public class AuthService {
 	
 	private final UserRepository userRepository;
 	
-	public AuthService(UserRepository userRepository)
+	private final EmailVerificationRepository emailVerificationRepository;
+	
+	public AuthService(UserRepository userRepository
+			,EmailVerificationRepository emailVerificationRepository)
 	{
 		this.userRepository=userRepository;
-		
+		this.emailVerificationRepository=emailVerificationRepository;
 	}
 	
 	
@@ -54,7 +59,14 @@ public class AuthService {
 		userRepository.save(user);
 		String otp= generateOtp();
 		
+		EmailVerifications emailVerification =new EmailVerifications();
 		
+		emailVerification.setEmail(user.getEmail());
+		
+		//later I'll add encryption
+		emailVerification.setOtpHash(otp);
+		
+		emailVerificationRepository.save(emailVerification);
 		
 		
 		
