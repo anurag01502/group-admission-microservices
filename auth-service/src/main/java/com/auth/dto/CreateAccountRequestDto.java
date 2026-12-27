@@ -5,10 +5,6 @@ import java.time.LocalDateTime;
 
 public class CreateAccountRequestDto {
 
-	
-	
-	
-	
     private String email;
     private String password;
     private String role;

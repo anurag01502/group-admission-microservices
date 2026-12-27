@@ -5,7 +5,9 @@ import org.springframework.stereotype.Service;
 
 import com.auth.dto.CreateAccountRequestDto;
 import com.auth.exception.CustomRuntimeException;
+import com.auth.model.User;
 import com.auth.repo.UserRepository;
+import com.auth.rowmapper.CreateUserRowMapper;
 
 @Service
 public class AuthService {
@@ -21,7 +23,7 @@ public class AuthService {
 	
 	
 	
-	public void createAccountRequestDto(CreateAccountRequestDto createAccount)
+	public User createAccountRequestDto(CreateAccountRequestDto createAccount)
 	{
 		
 		Boolean existsByEmail= userRepository.existsByEmail(createAccount.getEmail());
@@ -39,7 +41,11 @@ public class AuthService {
 
 		}
 		
+		User user =  CreateUserRowMapper.toUserModel(createAccount);
 		
+		
+		userRepository.save(user);
+		return user;
 		
 	}
 	

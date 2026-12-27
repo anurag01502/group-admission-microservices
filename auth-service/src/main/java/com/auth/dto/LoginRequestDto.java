@@ -1,6 +1,6 @@
 package com.auth.dto;
 
-public class Login {
+public class LoginRequestDto {
 
 	
 	private String identifier;
