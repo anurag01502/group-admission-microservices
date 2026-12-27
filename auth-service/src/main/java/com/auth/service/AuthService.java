@@ -2,6 +2,9 @@ package com.auth.service;
 
 
 import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.util.Optional;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import com.auth.dto.CreateAccountRequestDto;
@@ -119,4 +122,33 @@ public class AuthService {
 	    return String.format("%06d", otp);
 	}
 	
+	
+	
+	@Transactional
+	public void requestOtp(String email) {
+
+	    boolean exists = userRepository.existsByEmail(email);
+
+	    if (!exists) {
+	        throw new CustomRuntimeException(
+	            "Email does not exist!",
+	            HttpStatus.NOT_FOUND
+	        );
+	    }
+
+	    EmailVerifications verification =
+	        emailVerificationRepository.findByEmail(email)
+	            .orElseThrow(() -> new CustomRuntimeException(
+	                "Verification record does not exist!",
+	                HttpStatus.NOT_FOUND
+	            ));
+
+	    verification.setOtpHash(generateOtp());
+
+	    LocalDateTime now = LocalDateTime.now();
+
+	    verification.setExpiresAt(now.plusMinutes(5));
+
+	    emailVerificationRepository.save(verification);
+	}
 }

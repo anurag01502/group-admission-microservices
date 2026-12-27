@@ -1,5 +1,7 @@
 package com.auth.repo;
 
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -10,5 +12,5 @@ public interface EmailVerificationRepository extends JpaRepository< EmailVerific
 
 	
 	
-	
+	Optional< EmailVerifications> findByEmail(String email);
 }
