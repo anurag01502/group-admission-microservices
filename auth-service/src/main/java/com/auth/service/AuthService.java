@@ -98,8 +98,8 @@ public class AuthService {
                     HttpStatus.UNAUTHORIZED);
         }
 
-        // I'll add BCrypt password verification afterwards
-        if (!user.getPasswordHash().equals(passwordEncoder.encode(loginRequest.getPassword()))) {
+       
+        if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPasswordHash())) {
             throw new CustomRuntimeException(
                     "Invalid Password",
                     HttpStatus.UNAUTHORIZED);
@@ -110,7 +110,7 @@ public class AuthService {
         loginResponse.setMessage("Login successful!");
 
         // Yet to implement security logic
-        loginResponse.setToken(jwtUtil.generateToken(loginRequest.getIdentifier(), loginRequest.getPassword()));
+        loginResponse.setToken(jwtUtil.generateToken(loginRequest.getIdentifier(), user.getRole()));
 
         return loginResponse;
     }
@@ -150,7 +150,7 @@ public class AuthService {
         emailVerificationRepository.save(verification);
     }
     
-    
+    @Transactional
     public void verifyOtp(VerifyOtpRequest verifyOtpRequest)
     {
     	
