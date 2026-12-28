@@ -106,6 +106,9 @@ public class JwtAuthRequestFilter extends OncePerRequestFilter {
 		}
 		
 		
+		 filterChain.doFilter(request, response);
+		
+		
 		
 		
 		
