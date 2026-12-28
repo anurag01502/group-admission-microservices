@@ -92,7 +92,7 @@ public class AuthService {
                         "User does not exist!",
                         HttpStatus.NOT_FOUND));
 
-        if (Boolean.FALSE.equals(user.getIsVerified())) {
+        if (!Boolean.TRUE.equals(user.getIsVerified())) {
             throw new CustomRuntimeException(
                     "Account is not verified. Please verify your account via OTP!",
                     HttpStatus.UNAUTHORIZED);
@@ -110,7 +110,7 @@ public class AuthService {
         loginResponse.setMessage("Login successful!");
 
         // Yet to implement security logic
-        loginResponse.setToken(jwtUtil.generateToken(loginRequest.getIdentifier(), user.getRole()));
+        loginResponse.setToken(jwtUtil.generateToken(user.getEmail(), user.getRole()));
 
         return loginResponse;
     }
@@ -146,8 +146,6 @@ public class AuthService {
 
         verification.setExpiresAt(
                 LocalDateTime.now().plusMinutes(5));
-
-        emailVerificationRepository.save(verification);
     }
     
     @Transactional
@@ -159,7 +157,8 @@ public class AuthService {
     			.orElseThrow(()-> new CustomRuntimeException("email doesnot exist!", HttpStatus.NOT_FOUND));
     	 
     	 
-    	 if (emailVerification.getExpiresAt().isBefore(LocalDateTime.now())) {
+    	 if (!emailVerification.getExpiresAt()
+    		        .isAfter(LocalDateTime.now())){
     		    throw new CustomRuntimeException(
     		        "OTP has expired request again!",
     		        HttpStatus.BAD_REQUEST
