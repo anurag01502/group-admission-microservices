@@ -25,18 +25,15 @@ public class JwtAuthRequestFilter extends OncePerRequestFilter {
             LoggerFactory.getLogger(JwtAuthRequestFilter.class);
 
     private final JwtUtil jwtUtil;
-    private final UserRepository userRepo;
     private final CustomUserDetailsService userDetailsService;
 
 
     public JwtAuthRequestFilter(
             JwtUtil jwtUtil,
-            CustomUserDetailsService userDetailsService,
-            UserRepository userRepo) {
+            CustomUserDetailsService userDetailsService) {
 
         this.jwtUtil = jwtUtil;
         this.userDetailsService = userDetailsService;
-        this.userRepo = userRepo;
     }
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)

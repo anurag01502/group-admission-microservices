@@ -4,6 +4,7 @@ package com.auth.service;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.auth.dto.CreateAccountRequestDto;
 import com.auth.dto.LoginRequestDto;
@@ -15,6 +16,7 @@ import com.auth.model.User;
 import com.auth.repo.EmailVerificationRepository;
 import com.auth.repo.UserRepository;
 import com.auth.rowmapper.CreateUserRowMapper;
+import com.auth.security.JwtUtil;
 
 import jakarta.transaction.Transactional;
 
@@ -23,24 +25,30 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final EmailVerificationRepository emailVerificationRepository;
-
+    private final PasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil;
+    
     private final SecureRandom random = new SecureRandom();
 
     public AuthService(UserRepository userRepository,
-                       EmailVerificationRepository emailVerificationRepository) {
+                       EmailVerificationRepository emailVerificationRepository,
+                       PasswordEncoder passwordEncoder
+                       ,JwtUtil jwtUtil) {
 
         this.userRepository = userRepository;
         this.emailVerificationRepository = emailVerificationRepository;
+        this.passwordEncoder=passwordEncoder;
+        this.jwtUtil=jwtUtil;
     }
 
     @Transactional
-    public User createAccountRequestDto(CreateAccountRequestDto createAccount) {
+    public User createAccountRequestDto(CreateAccountRequestDto createAccountRequest) {
 
         Boolean existsByEmail =
-                userRepository.existsByEmail(createAccount.getEmail());
+                userRepository.existsByEmail(createAccountRequest.getEmail());
 
         Boolean existsByUserName =
-                userRepository.existsByUserName(createAccount.getUserName());
+                userRepository.existsByUserName(createAccountRequest.getUserName());
 
         if (existsByEmail) {
             throw new CustomRuntimeException(
@@ -54,8 +62,10 @@ public class AuthService {
                     HttpStatus.CONFLICT);
         }
 
-        User user = CreateUserRowMapper.toUserModel(createAccount);
+        User user = CreateUserRowMapper.toUserModel(createAccountRequest);
 
+        user.setPasswordHash(passwordEncoder.encode(createAccountRequest.getPassword()));
+        
         userRepository.save(user);
 
         String otp = generateOtp();
@@ -89,7 +99,7 @@ public class AuthService {
         }
 
         // I'll add BCrypt password verification afterwards
-        if (!user.getPasswordHash().equals(loginRequest.getPassword())) {
+        if (!user.getPasswordHash().equals(passwordEncoder.encode(loginRequest.getPassword()))) {
             throw new CustomRuntimeException(
                     "Invalid Password",
                     HttpStatus.UNAUTHORIZED);
@@ -100,7 +110,7 @@ public class AuthService {
         loginResponse.setMessage("Login successful!");
 
         // Yet to implement security logic
-        loginResponse.setToken("dummy");
+        loginResponse.setToken(jwtUtil.generateToken(loginRequest.getIdentifier(), loginRequest.getPassword()));
 
         return loginResponse;
     }
