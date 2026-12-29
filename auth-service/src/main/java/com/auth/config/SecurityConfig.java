@@ -32,7 +32,11 @@ public class SecurityConfig {
         return http
 
                 .csrf( csrf -> csrf.disable())
-                .authorizeHttpRequests(auth -> auth.requestMatchers( "/auth/**").
+                .authorizeHttpRequests(auth -> auth.requestMatchers(  "/auth/message",
+        	            "/auth/login",
+        	            "/auth/register",
+        	            "/auth/verify-registration-otp",
+        	            "/auth/request-otp").
          		permitAll() .anyRequest().authenticated())
                 .sessionManagement(session ->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS) )
                 .addFilterBefore( jwtAuthRequestFilter, UsernamePasswordAuthenticationFilter.class)
