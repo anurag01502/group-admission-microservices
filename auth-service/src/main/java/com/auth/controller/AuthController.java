@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.auth.dto.CreateAccountRequestDto;
 import com.auth.dto.LoginRequestDto;
 import com.auth.dto.LoginResponse;
+import com.auth.dto.VerifyOtpRequest;
 import com.auth.service.AuthService;
 
 import jakarta.validation.Valid;
@@ -59,8 +60,10 @@ public class AuthController {
     
     //yet to implement
     @PostMapping("/verify-registration-otp")
-    public ResponseEntity< String> verifyOtp(@RequestParam String email) {
-        return ResponseEntity.ok( "verify otp!");
+    public ResponseEntity< String> verifyOtp(@RequestBody VerifyOtpRequest verifyOtpRequest) {
+    	
+    	authService.verifyOtp(verifyOtpRequest);
+        return ResponseEntity.ok( "OTP is Veried now you can login to your account!");
      
     }
     
