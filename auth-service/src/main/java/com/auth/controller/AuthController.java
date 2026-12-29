@@ -15,6 +15,8 @@ import com.auth.dto.LoginRequestDto;
 import com.auth.dto.LoginResponse;
 import com.auth.service.AuthService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
@@ -34,7 +36,9 @@ public class AuthController {
     
     
     @PostMapping("/login")
-    public ResponseEntity< LoginResponse> login(@RequestBody LoginRequestDto loginRequest) {
+    public ResponseEntity< LoginResponse> login(@RequestBody 
+    		
+    		@Valid LoginRequestDto loginRequest) {
        
     	
     	return ResponseEntity.status(HttpStatus.ACCEPTED).body(authService.login(loginRequest));
@@ -42,7 +46,9 @@ public class AuthController {
     }
     
     @PostMapping("/register")
-    public ResponseEntity< String> register(@RequestBody CreateAccountRequestDto createAccountRequestDto ) {
+    public ResponseEntity< String> register(
+    		
+    		@Valid @RequestBody CreateAccountRequestDto createAccountRequestDto ) {
     	
     	
     	  authService.createAccountRequestDto(createAccountRequestDto);

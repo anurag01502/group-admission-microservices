@@ -2,16 +2,36 @@ package com.auth.dto;
 
 import java.time.LocalDateTime;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
 
 public class CreateAccountRequestDto {
 
+	
+	
+	@NotBlank(message = "email cannot be blank" )
+    @Size(min = 10, max = 30, message = "email must be between 3 and 30 characters")
     private String email;
+	
+	
+	@NotBlank(message = "password cannot be blank" )
+    @Size(min = 8, max = 30, message = "email must be between 3 and 30 characters")
+    @Pattern(
+            regexp = "^(?=.*[A-Za-z])(?=.*\\d).+$",
+            message = "Password must contain at least one letter and one number"
+        )
     private String password;
+    @NotBlank(message = "role field should not be empty")
     private String role;
     private Boolean isVerified;
     private Boolean isActive;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    @NotBlank(message = "Username is required")
+    @Size(min = 6, max = 30, message = "Username must be between 6 and 30 characters")
+
     private String userName;
 	public String getEmail() {
 		return email;
