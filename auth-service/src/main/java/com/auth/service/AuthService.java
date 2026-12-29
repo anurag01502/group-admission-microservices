@@ -111,6 +111,8 @@ public class AuthService {
 
         // Yet to implement security logic
         loginResponse.setToken(jwtUtil.generateToken(user.getEmail(), user.getRole()));
+        
+        loginResponse.setRefreshToken(jwtUtil.generateRefreshToken(user.getEmail(), user.getRole()));
 
         return loginResponse;
     }
