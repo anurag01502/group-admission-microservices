@@ -69,10 +69,6 @@ public class JwtAuthRequestFilter extends OncePerRequestFilter {
 				.validateToken(token, 
 						
 						userDetails.getUsername())
-				|| jwtUtil
-				.validateRefreshToken(token, 
-						
-						userDetails.getUsername())
 				)
 			
 			
